@@ -1,0 +1,12 @@
+#cloud-config
+# Modèle de VM « Ubuntu 24.04 + Docker » pour le lab Nutanix
+# À coller dans Prism Central : Create VM > Guest Customization > Cloud-init (Linux)
+# Changez l'utilisateur et le mot de passe avant usage.
+user: etudiant
+password: Nutanix2026!
+chpasswd: { expire: false }
+ssh_pwauth: true
+packages: [docker.io, docker-compose-v2]
+runcmd:
+  - systemctl enable --now docker
+  - usermod -aG docker etudiant
