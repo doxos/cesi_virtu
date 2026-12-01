@@ -1,0 +1,53 @@
+# Déploie le Clicker CESI sur le lab Nutanix via le blueprint Self-Service.
+# Lancement : onglet Actions > « Déployer le Clicker (Nutanix) » > Run workflow.
+# Tourne sur un runner auto-hébergé DANS le lab (label nutanix-lab), seul à joindre Prism Central.
+name: Déployer le Clicker (Nutanix)
+
+on:
+  workflow_dispatch:
+    inputs:
+      groupe:
+        description: "Numéro du groupe (1 à 6)"
+        required: true
+        default: "1"
+      mettre_a_jour_blueprint:
+        description: "Recréer le blueprint depuis blueprint/blueprint.py avant le lancement"
+        type: boolean
+        default: true
+
+jobs:
+  deployer:
+    runs-on: [self-hosted, nutanix-lab]
+    env:
+      CLICKER_PROJET: ${{ vars.NUTANIX_PROJET }}
+      CLICKER_CLUSTER: ${{ vars.NUTANIX_CLUSTER }}
+      CLICKER_SUBNET: ${{ vars.NUTANIX_SUBNET }}
+      CLICKER_IMAGE: ${{ vars.NUTANIX_IMAGE }}
+      CLICKER_SSH_USER: ${{ vars.CLICKER_SSH_USER }}
+      CLICKER_SSH_PASSWORD: ${{ secrets.CLICKER_SSH_PASSWORD }}
+      GROUPE: ${{ inputs.groupe }}
+      DB_PASSWORD: ${{ secrets.CLICKER_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installation de Calm DSL
+        run: |
+          python3 -m venv ~/calm-venv
+          ~/calm-venv/bin/pip install -q "git+https://github.com/nutanix/calm-dsl.git"
+
+      - name: Connexion à Prism Central
+        run: |
+          ~/calm-venv/bin/calm init dsl \
+            --ip "${{ vars.NUTANIX_PC }}" --port 9440 \
+            --username "${{ secrets.NUTANIX_USER }}" --password "${{ secrets.NUTANIX_PASSWORD }}" \
+            --project "${{ vars.NUTANIX_PROJET }}"
+
+      - name: Création ou mise à jour du blueprint
+        if: ${{ inputs.mettre_a_jour_blueprint }}
+        run: ~/calm-venv/bin/calm create bp -f blueprint/blueprint.py -n "Clicker CESI" --force
+
+      - name: Lancement de l'application
+        run: |
+          ~/calm-venv/bin/calm launch bp "Clicker CESI" \
+            -a "clicker-g${GROUPE}-${GITHUB_RUN_NUMBER}" \
+            -l blueprint/lancement.py --watch
