@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuto PRA Nutanix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fiche technique de TP, claire, directive, rassurante
+   IDEA: une fiche « datasheet » d'ingénierie, étapes numérotées comme un mode opératoire
+   PICTURE: la vraie capture du jeu en tête, dans un cadre d'écran
+   COLOUR and TYPE: bandeau cobalt #1240e0, blanc, noir, zones pâles #eef2ff ; Space Grotesk + Inter
+   LAYOUT: bandeau titre, sommaire, étapes en colonne avec code copiable, dépannage en tableau */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#e8ecff);--mut:light-dark(#4a5375,#9aa5cf);--cob:#1240e0;--pale:light-dark(#eef2ff,#141a33);--line:light-dark(#d5dcf5,#24305c);--code:light-dark(#0b1020,#05070f);--warn:light-dark(#fff4e0,#2a2110);--warnb:light-dark(#f0b54a,#8a6420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;text-wrap:balance}
+.bandeau{background:var(--cob);color:#fff;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.bandeau .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:820px){.bandeau .in{grid-template-columns:1fr}}
+.bandeau h1{font-size:clamp(32px,4.6vw,50px);margin:0 0 14px}.bandeau p{font-size:17px;opacity:.92;margin:0 0 18px;max-width:52ch}
+.faits{display:flex;flex-wrap:wrap;gap:8px}.lienfait{background:#fff;color:#1240e0;font-weight:700;text-decoration:none;border-radius:8px;padding:6px 10px;font-size:14px}.lienfait:hover{text-decoration:underline}
+.schema{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0}.schema svg{width:100%;height:auto;display:block}
+.pair{color:#1240e0;font-weight:700}.impair{color:#b4530a;font-weight:700}
+.faits span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;font-size:14px}
+.ecran{border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,20,.45);border:1px solid rgba(255,255,255,.25);background:#0b0d17}
+.ecran .barre{height:28px;background:#1c2140;display:flex;align-items:center;gap:6px;padding:0 10px}.ecran .barre i{width:10px;height:10px;border-radius:50%;background:#55608f}
+.ecran img{display:block;width:100%;height:auto}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;background:var(--pale)}
+nav a:hover{background:var(--cob);color:#fff}
+main{max-width:900px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+.etape{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding:28px 0;border-bottom:1px solid var(--line)}
+.num{width:48px;height:48px;border-radius:12px;background:var(--cob);color:#fff;font:700 22px 'Space Grotesk',sans-serif;display:grid;place-items:center}
+.etape h2{font-size:clamp(24px,3vw,30px);margin:6px 0 4px}.duree{color:var(--mut);font-size:14px;margin:0 0 12px}
+ol.pas{padding-left:20px;margin:10px 0}ol.pas li{margin:6px 0}
+.bloc{position:relative;margin:12px 0}
+pre{background:var(--code);color:#e6ecff;border-radius:10px;padding:16px 16px;margin:0;font:14px/1.55 ui-monospace,Consolas,monospace;overflow-x:auto}
+.copier{position:absolute;top:8px;right:8px;background:#2a3566;color:#fff;border:0;border-radius:7px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+.copier:focus-visible,nav a:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+code{background:var(--pale);border-radius:5px;padding:1px 6px;font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.encart{background:var(--pale);border-left:4px solid var(--cob);border-radius:8px;padding:12px 16px;margin:14px 0}
+.attention{background:var(--warn);border-left:4px solid var(--warnb);border-radius:8px;padding:12px 16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}th{background:var(--pale);font-weight:700}
+.capture{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}.capture img{display:block;width:100%;height:auto}.capture figcaption{font-size:13px;color:var(--mut);padding:8px 12px;background:var(--pale)}
+.coche{list-style:none;padding:0}.coche li{padding:6px 0 6px 32px;position:relative}.coche li::before{content:"";position:absolute;left:0;top:9px;width:18px;height:18px;border:2px solid var(--cob);border-radius:5px}
+footer{color:var(--mut);font-size:14px;text-align:center;padding:24px}
+@media(max-width:600px){.etape{grid-template-columns:1fr;gap:8px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="bandeau"><div class="in">
+ <div><h1>Protégez votre VM : protection policy, recovery plan et bascule</h1>
+ <p>Cet après-midi, chaque groupe protège sa propre VM : une catégorie, une protection policy qui prend un recovery point toutes les 15 minutes et le réplique sur l'autre cluster, puis un recovery plan qui sait la redémarrer de l'autre côté. Vous le validez par un test, puis par une vraie bascule, avec le Clicker et le Bomber comme témoins.</p>
+ <div class="faits"><a class="lienfait" href="https://github.com/doxos/cesi_virtu">📂 Dépôt GitHub du cours</a><span>⏱ 1 h 30 à 2 h</span><span>Par groupe</span><span>Prism Central 10.38.6.7</span></div></div>
+ <div class="schema" style="background:#fff;color:#0b1020"><svg viewBox="0 0 760 330" role="img" aria-label="Réplication entre les deux clusters du lab" font-family="Inter,Segoe UI,Arial,sans-serif">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1240e0"/></marker>
+<marker id="fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b4530a"/></marker></defs>
+<text x="380" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Chaque groupe réplique sa VM vers l'autre cluster, toutes les 15 minutes</text>
+<g><rect x="20" y="44" width="300" height="250" rx="12" fill="#e7edff" stroke="#1240e0" stroke-width="2"/>
+<text x="36" y="70" font-size="15" font-weight="700" fill="#0b1020">Cluster A · PHX-SPOC002-2</text>
+<text x="36" y="90" font-size="12.5" fill="#4a5375">Prism Element 10.38.6.37 · nœud unique</text>
+<rect x="36" y="104" width="268" height="46" rx="8" fill="#fff" stroke="#9fb1f0"/><text x="48" y="124" font-size="12.5" font-weight="700" fill="#0b1020">Prism Central · 10.38.6.7</text><text x="48" y="141" font-size="11.5" fill="#4a5375">pilote les policies et recovery plans</text>
+<rect x="36" y="160" width="268" height="58" rx="8" fill="#fff" stroke="#1240e0"/><text x="48" y="180" font-size="12.5" font-weight="700" fill="#1240e0">VM des groupes 2, 4, 6</text><text x="48" y="197" font-size="11.5" fill="#4a5375">réseau groupes-pairs-vlan25 (VLAN 25)</text><text x="48" y="211" font-size="11.5" fill="#4a5375">10.38.6.128/25 · DHCP · DNS 10.38.6.6</text>
+<rect x="36" y="228" width="268" height="52" rx="8" fill="#fff" stroke="#e0a060" stroke-dasharray="5 4"/><text x="48" y="248" font-size="12.5" font-weight="700" fill="#b4530a">Copies des VM 1, 3, 5</text><text x="48" y="265" font-size="11.5" fill="#4a5375">recovery points reçus de B</text></g>
+<g><rect x="440" y="44" width="300" height="250" rx="12" fill="#fff3e6" stroke="#b4530a" stroke-width="2"/>
+<text x="456" y="70" font-size="15" font-weight="700" fill="#0b1020">Cluster B · PHX-SPOC002-3</text>
+<text x="456" y="90" font-size="12.5" fill="#4a5375">Prism Element 10.38.7.37 · nœud unique</text>
+<rect x="456" y="160" width="268" height="58" rx="8" fill="#fff" stroke="#b4530a"/><text x="468" y="180" font-size="12.5" font-weight="700" fill="#b4530a">VM des groupes 1, 3, 5</text><text x="468" y="197" font-size="11.5" fill="#4a5375">réseau groupes-impairs-vlan31 (VLAN 31)</text><text x="468" y="211" font-size="11.5" fill="#4a5375">10.38.7.128/25 · DHCP · DNS 10.38.7.6</text>
+<rect x="456" y="228" width="268" height="52" rx="8" fill="#fff" stroke="#9fb1f0" stroke-dasharray="5 4"/><text x="468" y="248" font-size="12.5" font-weight="700" fill="#1240e0">Copies des VM 2, 4, 6</text><text x="468" y="265" font-size="11.5" fill="#4a5375">recovery points reçus de A</text></g>
+<path d="M304 189 C380 189 380 254 456 254" fill="none" stroke="#1240e0" stroke-width="2.5" marker-end="url(#fl)"/>
+<path d="M456 189 C380 189 380 254 304 254" fill="none" stroke="#b4530a" stroke-width="2.5" marker-end="url(#fl2)"/>
+<text x="380" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#0b1020">NearSync 15 min</text>
+<text x="380" y="316" text-anchor="middle" font-size="12" fill="#4a5375">À la bascule, la VM change de cluster, de VLAN et donc d'IP (DHCP du réseau cible)</text>
+</svg></div>
+</div></header>
+<nav class="scroll" aria-label="Étapes">
+ <a href="#ci">0. Vos CI</a><a href="#categorie">1. Catégorie</a><a href="#policy">2. Protection policy</a><a href="#replication">3. Réplication</a><a href="#plan">4. Recovery plan</a><a href="#test">5. Test failover</a><a href="#bascule">6. Bascule</a><a href="#retour">7. Retour</a>
+</nav>
+<main>
+<div class="encart"><b>Ce qu'il vous faut :</b> le VPN connecté, Prism Central (<a href="https://10.38.6.7:9440">https://10.38.6.7:9440</a>) avec le compte <code>admin</code> donné par Damien, votre numéro de groupe, et votre VM qui fait tourner le Clicker (port 80) et le Bomber (port 8081).</div>
+
+<div class="attention"><b>Pourquoi 15 minutes et pas 20 ?</b> Nutanix propose deux modes de planification : <b>NearSync</b>, de 1 à 15 minutes, et <b>asynchrone</b>, à partir de 60 minutes. Une valeur entre 16 et 59 minutes est refusée. On prend donc <b>15 minutes</b>, la valeur la plus proche. Conséquence directe : en cas de panne, vous pouvez perdre jusqu'à 15 minutes de données. C'est votre <b>RPO</b>.</div>
+
+<section class="etape" id="ci"><div class="num">0</div><div>
+<h2>Repérer vos CI</h2><p class="duree">5 min · avant de toucher à quoi que ce soit</p>
+<p>Notez sur une feuille les éléments de configuration (CI) que vous allez protéger et ceux que vous allez utiliser. Tout le reste du tuto s'appuie dessus.</p>
+<table class="stack"><thead><tr><th>CI</th><th>Groupes <span class="pair">pairs</span> (2, 4, 6)</th><th>Groupes <span class="impair">impairs</span> (1, 3, 5)</th></tr></thead><tbody>
+<tr><td>Cluster de départ (primaire)</td><td>Cluster A · <code>PHX-SPOC002-2</code></td><td>Cluster B · <code>PHX-SPOC002-3</code></td></tr>
+<tr><td>Cluster de secours (recovery)</td><td>Cluster B · <code>PHX-SPOC002-3</code></td><td>Cluster A · <code>PHX-SPOC002-2</code></td></tr>
+<tr><td>Réseau de la VM</td><td><code>groupes-pairs-vlan25</code> · VLAN 25</td><td><code>groupes-impairs-vlan31</code> · VLAN 31</td></tr>
+<tr><td>Réseau après bascule</td><td><code>groupes-impairs-vlan31</code> · IP en 10.38.7.x</td><td><code>groupes-pairs-vlan25</code> · IP en 10.38.6.x</td></tr>
+<tr><td>Passerelle / DNS au départ</td><td>10.38.6.129 / 10.38.6.6</td><td>10.38.7.129 / 10.38.7.6</td></tr>
+<tr><td>Prism Element</td><td>https://10.38.6.37:9440</td><td>https://10.38.7.37:9440</td></tr>
+</tbody></table>
+<p>Dans <b>Compute → VMs</b>, retrouvez votre VM et notez son <b>nom</b>, son <b>cluster</b>, son <b>réseau</b> et son <b>IP</b>. Vérifiez qu'elle est bien sur le réseau du tableau.</p>
+</div></section>
+
+<section class="etape" id="categorie"><div class="num">1</div><div>
+<h2>Créer votre catégorie et l'affecter à votre VM</h2><p class="duree">5 min</p>
+<p>La protection policy et le recovery plan ne visent pas une VM par son nom : ils visent une <b>catégorie</b>. Toute VM qui porte la catégorie est protégée.</p>
+<ol class="pas">
+<li><b>Administration → Categories → New Category</b>.</li>
+<li>Name : <code>PRA-gX</code> (X = votre groupe). Value : <code>protege</code>. <b>Save</b>.</li>
+<li><b>Compute → VMs</b>, cochez votre VM, <b>Actions → Manage Categories</b>, ajoutez <code>PRA-gX: protege</code>, <b>Save</b>.</li>
+<li>Vérifiez : dans le détail de la VM, la catégorie apparaît dans <b>Categories</b>.</li>
+</ol>
+<div class="encart">Une catégorie par groupe : ainsi, la policy d'un groupe ne touche jamais les VM d'un autre.</div>
+</div></section>
+
+<section class="etape" id="policy"><div class="num">2</div><div>
+<h2>Créer la protection policy</h2><p class="duree">10 min · Data Protection → Protection Policies</p>
+<ol class="pas">
+<li><b>Data Protection → Protection Policies → Create Protection Policy</b>.</li>
+<li>Name : <code>pp-gX</code>.</li>
+<li><b>Primary Location</b> : Location <i>Local AZ</i>, Cluster = votre cluster de départ (tableau de l'étape 0).</li>
+<li><b>Recovery Location</b> : Location <i>Local AZ</i>, Cluster = l'autre cluster.</li>
+<li><b>Schedule</b> : Recovery Point Objective <b>15 minutes</b> (le type passe en <i>NearSync</i>). Retention : <b>4</b> recovery points en local et <b>4</b> sur le site de secours, soit une heure d'historique. Laissez <i>Application consistent</i> décoché : les VM n'ont pas les Nutanix Guest Tools.</li>
+<li><b>Categories</b> : ajoutez <code>PRA-gX: protege</code>.</li>
+<li><b>Create</b>.</li>
+</ol>
+<div class="encart"><b>Ce que vous venez de créer :</b> toutes les 15 minutes, Nutanix prend un recovery point (un snapshot) de chaque VM de la catégorie et l'envoie sur l'autre cluster. C'est ce recovery point qui servira au redémarrage.</div>
+</div></section>
+
+<section class="etape" id="replication"><div class="num">3</div><div>
+<h2>Vérifier la réplication</h2><p class="duree">15 à 20 min d'attente · à mettre à profit pour jouer</p>
+<ol class="pas">
+<li>Dans <b>Compute → VMs</b>, ouvrez votre VM : l'onglet <b>Recovery Points</b> se remplit au fil des minutes.</li>
+<li>Dans <b>Data Protection → Protection Policies → pp-gX</b>, vérifiez que votre VM est listée comme protégée et qu'il n'y a pas d'alerte.</li>
+<li>Attendez qu'au moins <b>un recovery point soit présent sur le cluster de secours</b> avant d'aller plus loin : sans lui, aucune bascule possible. La première réplication est complète, les suivantes n'envoient que les changements.</li>
+</ol>
+<p>Pendant l'attente, jouez au Clicker (<code>http://IP-de-la-VM</code>) et au Bomber (<code>http://IP-de-la-VM:8081</code>) : ces données serviront à mesurer votre RPO.</p>
+</div></section>
+
+<section class="etape" id="plan"><div class="num">4</div><div>
+<h2>Créer le recovery plan</h2><p class="duree">15 min · Data Protection → Recovery Plans</p>
+<ol class="pas">
+<li><b>Data Protection → Recovery Plans → Create Recovery Plan</b>.</li>
+<li>Name : <code>rp-gX</code>. <b>Primary Location</b> : Local AZ. <b>Recovery Location</b> : Local AZ. <b>Proceed</b>.</li>
+<li><b>Power On Sequence</b> : <b>Add Entities → By Category</b>, choisissez <code>PRA-gX: protege</code>. Un seul stage suffit : votre VM porte le jeu et sa base.</li>
+<li><b>Network Settings</b>, en suivant le tableau ci-dessous, pour la <b>Production</b> et pour le <b>Test Failover</b> :</li>
+</ol>
+<table class="stack"><thead><tr><th>Groupes</th><th>Cluster source → réseau</th><th>Cluster cible → réseau (production et test)</th></tr></thead><tbody>
+<tr><td><span class="pair">2, 4, 6</span></td><td><code>PHX-SPOC002-2</code> → <code>groupes-pairs-vlan25</code></td><td><code>PHX-SPOC002-3</code> → <code>groupes-impairs-vlan31</code></td></tr>
+<tr><td><span class="impair">1, 3, 5</span></td><td><code>PHX-SPOC002-3</code> → <code>groupes-impairs-vlan31</code></td><td><code>PHX-SPOC002-2</code> → <code>groupes-pairs-vlan25</code></td></tr>
+</tbody></table>
+<ol class="pas" start="5">
+<li>Laissez l'adressage automatique : les deux réseaux distribuent les IP par DHCP, la VM prendra une IP du réseau cible.</li>
+<li><b>Done</b>, puis dans la liste : sélectionnez <code>rp-gX</code> → <b>Actions → Validate</b>. Corrigez tout avertissement avant de continuer.</li>
+</ol>
+<div class="encart"><b>Pourquoi l'IP change ?</b> Chaque cluster n'a qu'un VLAN qui sort sur Internet (25 sur A, 31 sur B). Le recovery plan rebranche donc la VM sur le réseau de l'autre cluster, qui lui donne une nouvelle IP. C'est le cas classique d'un PRA entre deux sites qui ne partagent pas le même réseau.</div>
+</div></section>
+
+<section class="etape" id="test"><div class="num">5</div><div>
+<h2>Test failover : prouver que ça marche, sans rien couper</h2><p class="duree">15 min</p>
+<ol class="pas">
+<li>Dans <b>Recovery Plans</b>, sélectionnez <code>rp-gX</code> → <b>Actions → Test</b>. Choisissez le cluster de secours, puis <b>Test</b>.</li>
+<li>Suivez la tâche jusqu'à la fin. Une <b>copie</b> de votre VM démarre sur l'autre cluster, à partir du dernier recovery point. La VM d'origine continue de tourner.</li>
+<li>Relevez l'IP de la copie dans <b>Compute → VMs</b>, puis ouvrez <code>http://IP-de-la-copie</code> et <code>http://IP-de-la-copie:8081</code>.</li>
+<li>Comparez avec le jeu d'origine : la copie montre les scores <b>tels qu'ils étaient au dernier recovery point</b>. L'écart, c'est votre RPO en vrai.</li>
+<li>Terminez par <b>Actions → Clean-up test VMs</b> : la copie est supprimée.</li>
+</ol>
+<div class="attention">Ne jouez pas sur la copie de test : elle sera supprimée au nettoyage, avec tout ce que vous y écrivez.</div>
+</div></section>
+
+<section class="etape" id="bascule"><div class="num">6</div><div>
+<h2>La bascule réelle</h2><p class="duree">Au signal de Damien</p>
+<p>Prism Central tourne sur le cluster A : on ne peut pas éteindre A sans perdre la console qui pilote la bascule. Le scénario dépend donc de votre groupe.</p>
+<table class="stack"><thead><tr><th>Groupes</th><th>Type de bascule</th><th>Ce qui se passe</th></tr></thead><tbody>
+<tr><td><span class="impair">1, 3, 5</span> (VM sur B)</td><td><b>Non planifiée</b> : Damien coupe le nœud du cluster B</td><td>Votre VM s'arrête brutalement. Lancez <code>rp-gX</code> → <b>Actions → Failover</b>, type <i>Unplanned Failover</i>. La VM redémarre sur A depuis le dernier recovery point : <b>jusqu'à 15 minutes de données perdues</b>.</td></tr>
+<tr><td><span class="pair">2, 4, 6</span> (VM sur A)</td><td><b>Planifiée</b> : le cluster A reste allumé</td><td>Lancez <code>rp-gX</code> → <b>Actions → Failover</b>, type <i>Planned Failover</i>. Nutanix arrête proprement la VM, prend un dernier recovery point, le réplique et redémarre la VM sur B : <b>aucune donnée perdue</b>.</td></tr>
+</tbody></table>
+<p>Juste avant la bascule, notez l'heure, votre score au Clicker et le classement du Bomber. Après la bascule :</p>
+<ol class="pas">
+<li>Relevez la <b>nouvelle IP</b> de la VM (réseau de l'autre cluster).</li>
+<li>Vérifiez en SSH que les jeux sont repartis seuls : <code>ssh admin@nouvelle-IP</code>, puis :</li>
+</ol>
+<div class="bloc"><button class="copier">Copier</button><pre>docker ps
+cd ~/bomber &amp;&amp; docker compose ps</pre></div>
+<ol class="pas" start="3">
+<li>Ouvrez les jeux sur la nouvelle IP et comparez avec vos notes. Groupes impairs : calculez la perte réelle (heure de la panne moins heure du recovery point utilisé). Groupes pairs : rien ne doit manquer.</li>
+<li>Remplissez votre bilan : RTO (durée entre la coupure et le retour du jeu, donnée par le chronomètre rouge) et RPO (données perdues).</li>
+</ol>
+</div></section>
+
+<section class="etape" id="retour"><div class="num">7</div><div>
+<h2>Préparer le retour</h2><p class="duree">10 min · une fois le cluster d'origine de nouveau disponible</p>
+<p>Après la bascule, votre VM tourne sur l'autre cluster, mais elle n'est plus répliquée vers son cluster d'origine. Pour pouvoir revenir :</p>
+<ol class="pas">
+<li>Créez une deuxième protection policy <code>pp-gX-retour</code> : Primary = le cluster où tourne maintenant la VM, Recovery = le cluster d'origine, RPO 15 minutes, même catégorie <code>PRA-gX: protege</code>.</li>
+<li>Attendez qu'un recovery point arrive sur le cluster d'origine (étape 3).</li>
+<li>Lancez <code>rp-gX</code> → <b>Failover</b> dans l'autre sens, en <i>Planned Failover</i> : la VM retrouve son cluster, son réseau et une IP de sa plage d'origine.</li>
+</ol>
+</div></section>
+
+</main>
+<footer>ASR 26-27 · Module virtualisation · Lab Nutanix HPOC · <a href="https://github.com/doxos/cesi_virtu">Dépôt GitHub du cours</a></footer>
+<script>{for(const b of document.querySelectorAll('.copier')){b.addEventListener('click',async()=>{const t=b.nextElementSibling.innerText;try{await navigator.clipboard.writeText(t);b.textContent='Copié ✓'}catch(e){const r=document.createRange();r.selectNodeContents(b.nextElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Sélectionné'}setTimeout(()=>b.textContent='Copier',1800)})}}</script>
+</body></html>
