@@ -74,10 +74,6 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:24px}
  <a href="#ci">0. Vos CI</a><a href="#categorie">1. Catégorie</a><a href="#policy">2. Protection policy</a><a href="#replication">3. Réplication</a><a href="#plan">4. Recovery plan</a><a href="#test">5. Test failover</a><a href="#bascule">6. Bascule</a><a href="#retour">7. Retour</a>
 </nav>
 <main>
-<div class="encart"><b>Ce qu'il vous faut :</b> le VPN connecté, Prism Central (<a href="https://10.38.6.7:9440">https://10.38.6.7:9440</a>) avec le compte <code>admin</code> donné par Damien, votre numéro de groupe, et votre VM qui fait tourner le Clicker (port 80) et le Bomber (port 8081).</div>
-
-<div class="attention"><b>Pourquoi 15 minutes et pas 20 ?</b> Nutanix propose deux modes de planification : <b>NearSync</b>, de 1 à 15 minutes, et <b>asynchrone</b>, à partir de 60 minutes. Une valeur entre 16 et 59 minutes est refusée. On prend donc <b>15 minutes</b>, la valeur la plus proche. Conséquence directe : en cas de panne, vous pouvez perdre jusqu'à 15 minutes de données. C'est votre <b>RPO</b>.</div>
-
 <section class="etape" id="ci"><div class="num">0</div><div>
 <h2>Repérer vos CI</h2><p class="duree">5 min · avant de toucher à quoi que ce soit</p>
 <p>Notez sur une feuille les éléments de configuration (CI) que vous allez protéger et ceux que vous allez utiliser. Tout le reste du tuto s'appuie dessus.</p>
