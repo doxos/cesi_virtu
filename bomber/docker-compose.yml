@@ -1,0 +1,43 @@
+# Bomber CESI — stack à déployer dans Portainer (Stacks > Add stack > Web editor)
+# ou en ligne de commande : docker compose up -d
+# Prérequis : l'image cesi-bomber:1.0 est chargée sur la VM
+#   (Portainer > Images > Import, ou : docker load -i cesi-bomber_1.0.tar)
+# Variables à renseigner dans Portainer (Environment variables) :
+#   GROUPE       numéro du groupe (1 à 6)
+#   DB_PASSWORD  mot de passe de la base (au choix du groupe)
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: bomber
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ChangeMoi2026}
+      POSTGRES_DB: bomber
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # données sur le disque de la VM (répliqué par Nutanix)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bomber -d bomber"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    image: cesi-bomber:1.0
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GROUPE: ${GROUPE:-1}
+      DB_HOST: db
+      DB_USER: bomber
+      DB_PASSWORD: ${DB_PASSWORD:-ChangeMoi2026}
+      DB_NAME: bomber
+    volumes:
+      - /etc/hostname:/host/hostname:ro   # affiche le nom de la VM dans le jeu
+    ports:
+      - "80:8080"
+
+volumes:
+  pgdata:
