@@ -19,18 +19,28 @@ et l'historique des démarrages du serveur.
 | Fichier | Rôle |
 | --- | --- |
 | `cesi-bomber_1.0.tar` | Image Docker du jeu (2,6 Mo, autonome) |
-| `docker-compose.yml` | Stack à importer dans Portainer (jeu + PostgreSQL 16) |
+| `docker-compose.yml` | Stack Docker Compose (jeu + PostgreSQL 16), port réglable par `PORT_WEB` (8081 par défaut) |
 | `src/` | Code source (Go, sans dépendance) et Dockerfile |
 
-## Déploiement (même procédure que le Clicker)
+## Déploiement en ligne de commande (sur la VM du Clicker, environ 5 min)
 
-1. VM déployée avec le blueprint Self-Service « Ubuntu 24-04 Docker » (Docker et Portainer déjà installés).
-2. Portainer → *Images* → *Import* → `cesi-bomber_1.0.tar`.
-3. *Stacks* → *Add stack* → `bomber-gX` → coller `docker-compose.yml` → variables `GROUPE` et `DB_PASSWORD` → *Deploy*.
-4. Ouvrir `http://IP-de-la-VM` (VPN connecté), créer son compte, attendre un deuxième joueur.
+Pas de nouvelle VM ni de Portainer : en SSH sur la VM du groupe (`ssh admin@IP-de-la-VM`) :
 
-Le Bomber et le Clicker publient tous les deux le port 80 : sur une même VM, changer `"80:8080"` en `"8081:8080"`
-pour l'un des deux.
+```bash
+mkdir -p ~/bomber && cd ~/bomber
+curl -fsSLO https://raw.githubusercontent.com/doxos/cesi_virtu/main/bomber/cesi-bomber_1.0.tar
+curl -fsSLO https://raw.githubusercontent.com/doxos/cesi_virtu/main/bomber/docker-compose.yml
+docker load -i cesi-bomber_1.0.tar
+cat > .env << 'FIN'
+GROUPE=X
+DB_PASSWORD=choisissez-un-mot-de-passe
+PORT_WEB=8081
+FIN
+docker compose up -d
+docker compose ps
+```
+
+Le jeu répond sur `http://IP-de-la-VM:8081` : le Clicker garde le port 80.
 
 ## Commandes
 

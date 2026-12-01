@@ -1,10 +1,10 @@
-# Bomber CESI — stack à déployer dans Portainer (Stacks > Add stack > Web editor)
-# ou en ligne de commande : docker compose up -d
-# Prérequis : l'image cesi-bomber:1.0 est chargée sur la VM
-#   (Portainer > Images > Import, ou : docker load -i cesi-bomber_1.0.tar)
-# Variables à renseigner dans Portainer (Environment variables) :
+# Bomber CESI — jeu + PostgreSQL
+# Lancement : docker compose up -d  (dans le dossier de ce fichier)
+# Prérequis : l'image cesi-bomber:1.0 est chargée sur la VM (docker load -i cesi-bomber_1.0.tar)
+# Variables, dans un fichier .env à côté de ce fichier :
 #   GROUPE       numéro du groupe (1 à 6)
 #   DB_PASSWORD  mot de passe de la base (au choix du groupe)
+#   PORT_WEB     port du jeu sur la VM (8081 par défaut, le Clicker utilise déjà le 80)
 
 services:
   db:
@@ -37,7 +37,7 @@ services:
     volumes:
       - /etc/hostname:/host/hostname:ro   # affiche le nom de la VM dans le jeu
     ports:
-      - "80:8080"
+      - "${PORT_WEB:-8081}:8080"
 
 volumes:
   pgdata:
