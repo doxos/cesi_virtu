@@ -4,7 +4,6 @@ Supports du module virtualisation de la promotion ASR, sur le lab Nutanix héber
 
 | Dossier / fichier | Contenu |
 | --- | --- |
-| [`2-user_creation`](2-user_creation) | Créer des comptes administrateur dans Prism Central |
 | [`template/`](template/) | Préparer le modèle de VM « Ubuntu 24.04 + Docker » (cloud-init) |
 | [`clicker/`](clicker/) | Clicker CESI : jeu web + PostgreSQL pour démontrer une bascule (image Docker, stack Portainer, sources) |
 | [`tuto/`](tuto/) | Tuto étudiant pas à pas : déploiement du jeu puis test de bascule |
