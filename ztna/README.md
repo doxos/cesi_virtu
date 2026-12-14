@@ -56,7 +56,7 @@ Le jeton est la clé du tunnel. Ne le publiez nulle part, et ne le commitez jama
 
 ## Jouer
 
-Sur votre PC portable, installez le [client Cloudflare One](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/download/) (version Zero Trust, pas le WARP grand public), connectez-le à l'équipe `garonne-composites`, puis ouvrez `http://10.20.N.10:8080`.
+Sur votre PC portable, installez le [client Cloudflare One](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/download/) (version Zero Trust, pas le WARP grand public), connectez-le à l'équipe `garonne-composite`, puis ouvrez `http://10.20.N.10:8080`.
 Client déconnecté : plus rien.
 
 La suite (règle d'accès qui vous le réserve, filtrage DNS, questions) est dans la fiche du TP.
