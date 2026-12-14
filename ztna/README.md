@@ -23,7 +23,7 @@ N = votre numéro, de 1 à 18, donné par Damien. Exemple N = 7 : réseau 10.20.
 La VM est une Ubuntu 24.04 nue : installez d'abord Docker (Engine et plugin compose) et git, et ajoutez votre utilisateur au groupe `docker`.
 
 ```bash
-ssh etudiant@<IP de votre VM>
+ssh -p 443 etudiant@<IP de votre VM>
 git clone https://github.com/doxos/cesi_virtu.git
 cd cesi_virtu/ztna
 docker load -i ../bomber/cesi-bomber_1.0.tar
