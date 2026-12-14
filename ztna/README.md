@@ -20,6 +20,8 @@ N = votre numéro, de 1 à 18, donné par le formateur. Exemple N = 7 : réseau 
 
 ## Démarrer le jeu sur votre VM
 
+La VM est une Ubuntu 24.04 nue : installez d'abord Docker (Engine et plugin compose) et git, et ajoutez votre utilisateur au groupe `docker`.
+
 ```bash
 ssh etudiant@<IP de votre VM>
 git clone https://github.com/doxos/cesi_virtu.git
