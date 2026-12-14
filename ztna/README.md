@@ -9,7 +9,7 @@ Schéma modifiable : [`schema-ztna.drawio`](schema-ztna.drawio)
 
 ## Votre adressage
 
-N = votre numéro, de 1 à 18, donné par le formateur. Exemple N = 7 : réseau 10.20.7.0/24, jeu en 10.20.7.10:8080, tunnel etu7.
+N = votre numéro, de 1 à 18, donné par Damien. Exemple N = 7 : réseau 10.20.7.0/24, jeu en 10.20.7.10:8080, tunnel etu7.
 
 | Élément | Adresse |
 | --- | --- |
@@ -67,3 +67,15 @@ La suite (règle d'accès qui vous le réserve, filtrage DNS, questions) est dan
 docker compose down        # garde le classement
 docker compose down -v     # efface aussi la base
 ```
+
+## TP 2 (après-midi) : le Bomber en HTTPS derrière Keycloak
+
+Ajoutez `DOMAINE` et `KC_ADMIN_PASSWORD` dans `.env`, puis :
+
+```bash
+git pull
+docker compose --profile idp up -d keycloak
+docker compose logs -f keycloak
+```
+
+Keycloak écoute en `10.20.N.30:8080`, sans port publié. Il sera joignable en `https://auth-eN.<domaine>` par votre tunnel, et le jeu en `https://bomber-eN.<domaine>`, derrière une application Access. L'ordre des étapes est dans la fiche du TP 2 : on protège d'abord, on publie ensuite.
