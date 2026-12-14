@@ -1,6 +1,6 @@
 # TP 1 Zero Trust : Bomber CESI publié uniquement via un tunnel Cloudflare
 # Copier .env.example en .env et le remplir :
-#   GROUPE=3                  numéro du groupe (1 à 6)
+#   NUMERO=7                  votre numéro (1 à 18), donné par le formateur
 #   DB_PASSWORD=...           mot de passe de la base, au choix
 #   TUNNEL_TOKEN=...          jeton du tunnel (étape 3), vide avant
 # Aucun "ports:" ici : rien n'est publié sur la VM, c'est voulu.
@@ -29,7 +29,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      GROUPE: ${GROUPE:?GROUPE manquant dans .env}
+      GROUPE: ${NUMERO:?NUMERO manquant dans .env}
       DB_HOST: db
       DB_USER: bomber
       DB_PASSWORD: ${DB_PASSWORD}
@@ -39,7 +39,7 @@ services:
     networks:
       backend: {}
       siege-serveurs:
-        ipv4_address: 10.${GROUPE}1.20.10
+        ipv4_address: 10.20.${NUMERO}.10
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -49,7 +49,7 @@ services:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     networks:
       siege-serveurs:
-        ipv4_address: 10.${GROUPE}1.20.20
+        ipv4_address: 10.20.${NUMERO}.20
 
 networks:
   backend:
@@ -58,7 +58,7 @@ networks:
     name: siege-serveurs
     ipam:
       config:
-        - subnet: 10.${GROUPE}1.20.0/24
+        - subnet: 10.20.${NUMERO}.0/24
 
 volumes:
   pgdata:

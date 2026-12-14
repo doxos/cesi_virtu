@@ -1,7 +1,7 @@
 # TP Zero Trust : le Bomber CESI publié par un tunnel Cloudflare
 
 Garonne Composites veut que ses nomades accèdent à une application du siège sans VPN et sans ouvrir de port sur Internet.
-Ici, l'application, c'est le Bomber CESI. Il tourne sur la VM du siège de votre groupe, et le seul moyen d'y jouer passe par Cloudflare Zero Trust.
+Ici, l'application, c'est le Bomber CESI. Chacun a sa VM OVH qui joue le siège, et le seul moyen d'y jouer passe par Cloudflare Zero Trust.
 
 ![Schéma](schema-ztna.png)
 
@@ -9,38 +9,38 @@ Schéma modifiable : [`schema-ztna.drawio`](schema-ztna.drawio)
 
 ## Votre adressage
 
-Remplacez G par votre numéro de groupe. Exemple groupe 3 : réseau 10.31.20.0/24.
+N = votre numéro, de 1 à 18, donné par le formateur. Exemple N = 7 : réseau 10.20.7.0/24, jeu en 10.20.7.10:8080, tunnel etu7.
 
 | Élément | Adresse |
 | --- | --- |
-| Réseau privé du siège | 10.G1.20.0/24 |
-| Bomber CESI | 10.G1.20.10, port 8080 |
-| Connecteur cloudflared | 10.G1.20.20 |
-| Nom du tunnel | gG-siege |
+| Réseau privé de votre siège | 10.20.N.0/24 |
+| Bomber CESI | 10.20.N.10, port 8080 |
+| Connecteur cloudflared | 10.20.N.20 |
+| Nom du tunnel | etuN |
 
-## Démarrer le jeu sur la VM du siège
+## Démarrer le jeu sur votre VM
 
 ```bash
-ssh groupeG@<IP de la VM>
+ssh etudiant@<IP de votre VM>
 git clone https://github.com/doxos/cesi_virtu.git
 cd cesi_virtu/ztna
 docker load -i ../bomber/cesi-bomber_1.0.tar
 cp .env.example .env
-nano .env                       # GROUPE et DB_PASSWORD
+nano .env                       # NUMERO et DB_PASSWORD
 docker compose up -d db app
 ```
 
 Vérifier que le jeu répond sur le réseau privé :
 
 ```bash
-docker run --rm --network siege-serveurs curlimages/curl -sI http://10.G1.20.10:8080
+docker run --rm --network siege-serveurs curlimages/curl -sI http://10.20.N.10:8080
 ```
 
-Le fichier compose ne publie **aucun port** : `http://<IP de la VM>:8080` doit rester fermé. C'est voulu.
+Le fichier compose ne publie **aucun port** : `http://<IP de votre VM>:8080` doit rester fermé. C'est voulu.
 
 ## Brancher le tunnel
 
-1. Dans Zero Trust, Networking puis Tunnels : créez le tunnel `gG-siege`, environnement Docker.
+1. Dans Zero Trust, Networking puis Tunnels : créez le tunnel `etuN`, environnement Docker.
 2. Copiez seulement la chaîne qui suit `--token` dans la commande affichée.
 3. Collez-la dans `.env`, sur la ligne `TUNNEL_TOKEN=`, puis :
 
@@ -48,16 +48,16 @@ Le fichier compose ne publie **aucun port** : `http://<IP de la VM>:8080` doit r
 docker compose up -d cloudflared
 ```
 
-4. Networking puis Routes : route Tunnel CIDR `10.G1.20.0/24` vers votre tunnel.
+4. Networking puis Routes : route Tunnel CIDR `10.20.N.0/24` vers votre tunnel.
 
 Le jeton est la clé du tunnel. Ne le publiez nulle part, et ne le commitez jamais.
 
 ## Jouer
 
-Sur le PC portable, client Cloudflare One (WARP) connecté à l'équipe `garonne-composites`, ouvrez `http://10.G1.20.10:8080`.
+Sur votre PC portable, installez le [client Cloudflare One](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/download/) (version Zero Trust, pas le WARP grand public), connectez-le à l'équipe `garonne-composites`, puis ouvrez `http://10.20.N.10:8080`.
 Client déconnecté : plus rien.
 
-La suite (règle d'accès réservée au groupe, filtrage DNS, questions) est dans la fiche du TP.
+La suite (règle d'accès qui vous le réserve, filtrage DNS, questions) est dans la fiche du TP.
 
 ## Arrêter
 
