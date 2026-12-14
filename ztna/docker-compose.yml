@@ -1,0 +1,64 @@
+# TP 1 Zero Trust : Bomber CESI publié uniquement via un tunnel Cloudflare
+# Copier .env.example en .env et le remplir :
+#   GROUPE=3                  numéro du groupe (1 à 6)
+#   DB_PASSWORD=...           mot de passe de la base, au choix
+#   TUNNEL_TOKEN=...          jeton du tunnel (étape 3), vide avant
+# Aucun "ports:" ici : rien n'est publié sur la VM, c'est voulu.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: bomber
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans .env}
+      POSTGRES_DB: bomber
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bomber -d bomber"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    image: cesi-bomber:1.0
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GROUPE: ${GROUPE:?GROUPE manquant dans .env}
+      DB_HOST: db
+      DB_USER: bomber
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: bomber
+    volumes:
+      - /etc/hostname:/host/hostname:ro
+    networks:
+      backend: {}
+      siege-serveurs:
+        ipv4_address: 10.${GROUPE}1.20.10
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: always
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks:
+      siege-serveurs:
+        ipv4_address: 10.${GROUPE}1.20.20
+
+networks:
+  backend:
+    internal: true
+  siege-serveurs:
+    name: siege-serveurs
+    ipam:
+      config:
+        - subnet: 10.${GROUPE}1.20.0/24
+
+volumes:
+  pgdata:
