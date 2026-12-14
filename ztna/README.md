@@ -70,7 +70,7 @@ docker compose down -v     # efface aussi la base
 
 ## TP 2 (après-midi) : le Bomber en HTTPS derrière Keycloak
 
-Ajoutez `DOMAINE` et `KC_ADMIN_PASSWORD` dans `.env`, puis :
+Ajoutez `DOMAINE=jolicarrosse.fr` et `KC_ADMIN_PASSWORD` dans `.env`, puis :
 
 ```bash
 git pull
@@ -78,4 +78,4 @@ docker compose --profile idp up -d keycloak
 docker compose logs -f keycloak
 ```
 
-Keycloak écoute en `10.20.N.30:8080`, sans port publié. Il sera joignable en `https://auth-eN.<domaine>` par votre tunnel, et le jeu en `https://bomber-eN.<domaine>`, derrière une application Access. L'ordre des étapes est dans la fiche du TP 2 : on protège d'abord, on publie ensuite.
+Keycloak écoute en `10.20.N.30:8080`, sans port publié. Il sera joignable en `https://auth-eN.jolicarrosse.fr` par votre tunnel, et le jeu en `https://bomber-eN.jolicarrosse.fr`, derrière une application Access. L'ordre des étapes est dans la fiche du TP 2 : on protège d'abord, on publie ensuite.

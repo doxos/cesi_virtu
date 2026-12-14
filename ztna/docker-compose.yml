@@ -4,7 +4,7 @@
 #   DB_PASSWORD=...           mot de passe de la base, au choix
 #   TUNNEL_TOKEN=...          jeton du tunnel (étape 3), vide avant
 # TP 2 (après-midi), en plus :
-#   DOMAINE=...               le domaine donné par Damien
+#   DOMAINE=jolicarrosse.fr
 #   KC_ADMIN_PASSWORD=...     mot de passe admin de votre Keycloak, au choix
 # Aucun "ports:" ici : rien n'est publié sur la VM, c'est voulu.
 
