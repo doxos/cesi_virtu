@@ -79,3 +79,16 @@ docker compose logs -f keycloak
 ```
 
 Keycloak écoute en `10.20.N.30:8080`, sans port publié. Il sera joignable en `https://auth-eN.jolicarrosse.fr` par votre tunnel, et le jeu en `https://bomber-eN.jolicarrosse.fr`, derrière une application Access. L'ordre des étapes est dans la fiche du TP 2 : on protège d'abord, on publie ensuite.
+
+## TP bastion : Guacamole derrière Keycloak, sur un réseau dédié
+
+Ajoutez `GUAC_DB_PASSWORD` dans `.env`, puis :
+
+```bash
+git pull
+docker compose up -d cloudflared            # rejoint le réseau bastion
+docker compose --profile bastion up -d guac-db guacd guacamole
+docker compose logs -f guacamole
+```
+
+Le bastion vit sur son propre réseau Docker, `10.40.N.0/24` : Guacamole en `10.40.N.10:8080`, guacd en `10.40.N.11`, cloudflared en `10.40.N.20`. Sa base est sur un réseau interne à part. Rien n'est publié sur la VM : le bastion sort en `https://bastion-eN.jolicarrosse.fr`, derrière une application Access, et l'identité vient de votre Keycloak. Le schéma de la base (`bastion/*.sql`) est le schéma officiel de Guacamole 1.6.0.

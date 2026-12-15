@@ -6,6 +6,8 @@
 # TP 2 (après-midi), en plus :
 #   DOMAINE=jolicarrosse.fr
 #   KC_ADMIN_PASSWORD=...     mot de passe admin de votre Keycloak, au choix
+# TP 4 (bastion), en plus :
+#   GUAC_DB_PASSWORD=...      mot de passe de la base Guacamole, au choix
 # Aucun "ports:" ici : rien n'est publié sur la VM, c'est voulu.
 
 services:
@@ -53,6 +55,9 @@ services:
     networks:
       siege-serveurs:
         ipv4_address: 10.20.${NUMERO}.20
+      # TP 4 : cloudflared publie aussi le bastion, sur son réseau dédié
+      bastion:
+        ipv4_address: 10.40.${NUMERO}.20
 
   # TP 2 : fournisseur d'identité, démarré seulement avec --profile idp
   keycloak:
@@ -62,9 +67,9 @@ services:
     command: start-dev
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?KC_ADMIN_PASSWORD manquant dans .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:-}
       # Keycloak est derrière Cloudflare, qui termine le HTTPS
-      KC_HOSTNAME: https://auth-e${NUMERO}.${DOMAINE:?DOMAINE manquant dans .env}
+      KC_HOSTNAME: https://auth-e${NUMERO}.${DOMAINE:-}
       KC_PROXY_HEADERS: xforwarded
       KC_HTTP_ENABLED: "true"
     volumes:
@@ -73,9 +78,77 @@ services:
       siege-serveurs:
         ipv4_address: 10.20.${NUMERO}.30
 
+  # TP 4 : bastion Guacamole, démarré seulement avec --profile bastion
+  guac-db:
+    image: postgres:16-alpine
+    profiles: [bastion]
+    restart: always
+    environment:
+      POSTGRES_USER: guacamole
+      POSTGRES_PASSWORD: ${GUAC_DB_PASSWORD:-}
+      POSTGRES_DB: guacamole
+    volumes:
+      # schéma officiel Guacamole 1.6.0, chargé au premier démarrage
+      - ./bastion:/docker-entrypoint-initdb.d:ro
+      - guacdb:/var/lib/postgresql/data
+    networks: [bastion-db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guacamole -d guacamole"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  guacd:
+    image: guacamole/guacd:1.6.0
+    profiles: [bastion]
+    restart: always
+    networks:
+      bastion:
+        ipv4_address: 10.40.${NUMERO}.11
+
+  guacamole:
+    image: guacamole/guacamole:1.6.0
+    profiles: [bastion]
+    restart: always
+    depends_on:
+      guac-db:
+        condition: service_healthy
+    environment:
+      GUACD_HOSTNAME: guacd
+      WEBAPP_CONTEXT: ROOT
+      POSTGRESQL_ENABLED: "true"
+      POSTGRESQL_HOSTNAME: guac-db
+      POSTGRESQL_DATABASE: guacamole
+      POSTGRESQL_USERNAME: guacamole
+      POSTGRESQL_PASSWORD: ${GUAC_DB_PASSWORD}
+      # un utilisateur connecté par Keycloak est créé dans la base à sa première connexion
+      POSTGRESQL_AUTO_CREATE_ACCOUNTS: "true"
+      OPENID_ENABLED: "true"
+      OPENID_AUTHORIZATION_ENDPOINT: https://auth-e${NUMERO}.${DOMAINE}/realms/garonne/protocol/openid-connect/auth
+      OPENID_JWKS_ENDPOINT: https://auth-e${NUMERO}.${DOMAINE}/realms/garonne/protocol/openid-connect/certs
+      OPENID_ISSUER: https://auth-e${NUMERO}.${DOMAINE}/realms/garonne
+      OPENID_CLIENT_ID: guacamole
+      OPENID_REDIRECT_URI: https://bastion-e${NUMERO}.${DOMAINE}/
+      OPENID_USERNAME_CLAIM_TYPE: preferred_username
+      # écran de connexion classique (guacadmin) + bouton de connexion Keycloak
+      EXTENSION_PRIORITY: "*, openid"
+      # Guacamole est derrière Cloudflare, qui termine le HTTPS
+      REMOTE_IP_VALVE_ENABLED: "true"
+    networks:
+      bastion:
+        ipv4_address: 10.40.${NUMERO}.10
+      bastion-db: {}
+
 networks:
   backend:
     internal: true
+  bastion-db:
+    internal: true
+  bastion:
+    name: bastion
+    ipam:
+      config:
+        - subnet: 10.40.${NUMERO}.0/24
   siege-serveurs:
     name: siege-serveurs
     ipam:
@@ -85,3 +158,4 @@ networks:
 volumes:
   pgdata:
   kcdata:
+  guacdb:
