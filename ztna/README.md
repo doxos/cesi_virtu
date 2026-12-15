@@ -100,3 +100,9 @@ Le bastion vit sur son propre réseau Docker, `10.40.N.0/24` : Guacamole en `10.
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dmz.yml --profile idp --profile bastion up -d
 ```
+
+## TP 5 : outils pour l'inventaire
+
+- `outils/inventaire.sh` : système, interfaces, routes, ports, services, conteneurs et réseaux Docker de la VM. Aucun secret.
+- `outils/logs.sh` : extraits des journaux des conteneurs, ou d'un journal exporté de l'OPNsense, avec e-mails et jetons masqués.
+- `outils/nettoyer-opnsense.py` : retire mots de passe, clés et certificats d'une sauvegarde `config.xml` d'OPNsense avant de la donner à une IA.
