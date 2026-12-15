@@ -1,0 +1,31 @@
+# TP 3 bis : cloudflared sort dans la DMZ, derrière l'OPNsense.
+# À utiliser EN PLUS du fichier principal :
+#   docker compose -f docker-compose.yml -f docker-compose.dmz.yml up -d
+# Le flux devient : Cloudflare -> cloudflared (DMZ 10.50.N.20) -> OPNsense -> applications (LAN 10.30.N.10).
+services:
+  # Les applications ne sont publiées que sur l'adresse LAN de la VM, jamais sur l'IP publique
+  app:
+    ports: ["10.30.${NUMERO}.10:8080:8080"]
+  keycloak:
+    ports: ["10.30.${NUMERO}.10:8180:8080"]
+  guacamole:
+    ports: ["10.30.${NUMERO}.10:8280:8080"]
+
+  # cloudflared quitte les réseaux Docker internes : il ne joint plus les applications qu'à travers l'OPNsense
+  cloudflared:
+    dns: ["10.50.${NUMERO}.1"]
+    networks: !override
+      dmz:
+        ipv4_address: 10.50.${NUMERO}.20
+
+networks:
+  dmz:
+    name: dmz
+    driver: macvlan
+    driver_opts:
+      # carte DMZ de la VM, renommée dmz0 par netplan
+      parent: dmz0
+    ipam:
+      config:
+        - subnet: 10.50.${NUMERO}.0/24
+          gateway: 10.50.${NUMERO}.1

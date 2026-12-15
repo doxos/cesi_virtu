@@ -92,3 +92,11 @@ docker compose logs -f guacamole
 ```
 
 Le bastion vit sur son propre réseau Docker, `10.40.N.0/24` : Guacamole en `10.40.N.10:8080`, guacd en `10.40.N.11`, cloudflared en `10.40.N.20`. Sa base est sur un réseau interne à part. Rien n'est publié sur la VM : le bastion sort en `https://bastion-eN.jolicarrosse.fr`, derrière une application Access, et l'identité vient de votre Keycloak. Le schéma de la base (`bastion/*.sql`) est le schéma officiel de Guacamole 1.6.0.
+
+## TP 3 bis : cloudflared dans une DMZ, derrière l'OPNsense
+
+`docker-compose.dmz.yml` déplace cloudflared sur la DMZ (`10.50.N.0/24`, carte `dmz0` de la VM) et publie les applications uniquement sur l'adresse LAN de la VM (`10.30.N.10` : jeu en 8080, Keycloak en 8180, Guacamole en 8280). Chaque requête venant de Cloudflare traverse alors l'OPNsense, de la DMZ vers le LAN.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dmz.yml --profile idp --profile bastion up -d
+```
